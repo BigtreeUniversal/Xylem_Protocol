@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUHS | Big Tree Universal Harmonic System - NETWORK & BLOCKCHAIN</title>
+    
+    <!-- SEO Optimization Meta Tags -->
+    <meta name="description" content="The Big Tree Universal Harmonic System (BUHS) is a deterministic network architecture patterned after the structural logic of the Tree of Life. Explore our multilayer decentralized protocol.">
+    <meta name="keywords" content="BUHS, Web3, Blockchain, Merkle Tree, IPFS, Rust, Layer 2, Smart Contracts, Decentralized Network, Cryptographic Protocol">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BUHS | Big Tree Universal Harmonic System Protocol">
+    <meta property="og:description" content="A deterministic network architecture patterned after the structural logic of the Tree of Life.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=1200&h=630&fit=crop">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="BUHS | Big Tree Universal Harmonic System Protocol">
+    <meta property="twitter:description" content="A deterministic network architecture patterned after the structural logic of the Tree of Life.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* CSS RESET & VARIABLES */
+        :root {
+            --bg-pure: #0a0a0a;
+            --surface: #121212;
+            --surface-card: #1a1a1a;
+            --accent-neon: #00ff88;
+            --accent-dim: #00aa5c;
+            --secondary-dark: #003322;
+            --text-main: #e0e0e0;
+            --text-muted: #888888;
+            --font-mono: 'Fira Code', monospace;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-pure);
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            overflow-x: hidden;
+        }
+
+        body {
+            line-height: 1.6;
+            background-image: 
+                linear-gradient(rgba(0, 51, 34, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 51, 34, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* CUSTOM SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-pure);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary-dark);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-neon);
+        }
+
+        /* NAVIGATION & HAMBURGER */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--secondary-dark);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--accent-neon);
+            text-decoration: none;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo::before {
+            content: "⚡";
+        }
+
+        .nav-toggle {
+            background: none;
+            border: none;
+            color: var(--accent-neon);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+            transition: transform var(--transition-speed);
+            padding: 5px;
+        }
+
+        .nav-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .fullscreen-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100vh;
+            background: rgba(10, 10, 10, 0.98);
+            border-left: 2px solid var(--accent-neon);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .fullscreen-menu.active {
+            right: 0;
+        }
+
+        .menu-links {
+            list-style: none;
+            text-align: center;
+        }
+
+        .menu-links li {
+            margin: 2rem 0;
+        }
+
+        .menu-links a {
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: all var(--transition-speed);
+            display: inline-block;
+            position: relative;
+        }
+
+        .menu-links a::after {
+            content: ']';
+            position: absolute;
+            right: -25px;
+            opacity: 0;
+            transition: var(--transition-speed);
+            color: var(--accent-neon);
+        }
+        .menu-links a::before {
+            content: '[';
+            position: absolute;
+            left: -25px;
+            opacity: 0;
+            transition: var(--transition-speed);
+            color: var(--accent-neon);
+        }
+
+        .menu-links a:hover::after, .menu-links a:hover::before {
+            opacity: 1;
+        }
+
+        .menu-links a:hover {
+            color: var(--accent-neon);
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        /* PAGE ENGINE ARCHITECTURE */
+        .app-page {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 5rem;
+        }
+
+        .app-page.active-page {
+            display: block;
+            animation: pageFadeIn 0.5s ease forward;
+        }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HERO SECTION */
+        .hero {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 0 1.5rem;
+            background: linear-gradient(rgba(10,10,10,0.8), rgba(10,10,10,0.95)), 
+                        url('01.png') no-repeat center center/cover;
+            border-bottom: 1px solid var(--secondary-dark);
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 span {
+            color: var(--accent-neon);
+            display: block;
+            font-size: 1.25rem;
+            margin-top: 0.5rem;
+            letter-spacing: 4px;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+        }
+
+        .btn-terminal {
+            background: transparent;
+            border: 1px solid var(--accent-neon);
+            color: var(--accent-neon);
+            padding: 0.85rem 2rem;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            position: relative;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-terminal:hover {
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* SECTIONS & CONTENT LAYOUT */
+        .section-padding {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            margin-bottom: 4rem;
+            border-left: 4px solid var(--accent-neon);
+            padding-left: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* GRID AND CARDS */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--surface-card);
+            border: 1px solid #2a2a2a;
+            padding: 2.5rem;
+            position: relative;
+            transition: all var(--transition-speed);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            border-color: var(--accent-neon);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 51, 34, 0.2);
+        }
+
+        .card-tag {
+            color: var(--accent-neon);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* SCROLL ANIMATION EFFECTS */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* FAQ ACCORDION STYLE */
+        .faq-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border: 1px solid var(--secondary-dark);
+            margin-bottom: 1rem;
+            background: var(--surface);
+        }
+
+        .faq-trigger {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 1.5rem;
+            text-align: left;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-trigger:hover {
+            color: var(--accent-neon);
+        }
+
+        .faq-icon {
+            transition: transform var(--transition-speed);
+            color: var(--accent-neon);
+        }
+
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height var(--transition-speed) ease-out;
+            padding: 0 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .faq-item.active .faq-content {
+            padding-bottom: 1.5rem;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        /* INFRASTRUCTURE SUITE STYLING */
+        .stack-list {
+            margin-top: 2rem;
+        }
+        
+        .stack-item {
+            border-bottom: 1px solid var(--secondary-dark);
+            padding: 1.5rem 0;
+        }
+
+        .stack-meta {
+            color: var(--accent-neon);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* INTERACTIVE BACK TO TOP */
+        .btn-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--surface-card);
+            border: 1px solid var(--accent-neon);
+            color: var(--accent-neon);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-speed);
+            z-index: 500;
+        }
+
+        .btn-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .btn-top:hover {
+            background: var(--accent-neon);
+            color: var(--bg-pure);
+        }
+
+        /* REUSABLE SYSTEM TERMINAL UI WIDGET */
+        .terminal-block {
+            background: var(--surface);
+            border: 1px solid var(--secondary-dark);
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin-top: 2rem;
+            position: relative;
+        }
+
+        .terminal-header {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff5f56;
+        }
+        .dot:nth-child(2) { background: #ffbd2e; }
+        .dot:nth-child(3) { background: #27c93f; }
+
+        /* FOOTER STRUCTURE */
+        footer {
+            border-top: 1px solid var(--secondary-dark);
+            padding: 2rem;
+            background: var(--bg-pure);
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .social-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color var(--transition-speed);
+            font-size: 1.1rem;
+        }
+
+        .social-links a:hover {
+            color: var(--accent-neon);
+        }
+
+        /* RESPONSIVE DESIGN VARIATIONS */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; }
+            .section-padding { padding: 4rem 1.5rem; }
+            .footer-container {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CENTRAL WORKFLOW HEADER -->
+    <header>
+        <a href="#home" class="logo" onclick="navigate('home')">BUHS SYSTEM</a>
+        <button class="nav-toggle" id="menuBtn" aria-label="Toggle System Menu">
+            <i class="fa-solid fa-bars-stext"></i> <span id="toggleText">MENU</span>
+        </button>
+    </header>
+
+    <!-- FULL SCREEN INTERACTIVE NAVIGATION -->
+    <nav class="fullscreen-menu" id="navMenu">
+        <ul class="menu-links">
+            <li><a href="#home" onclick="navigate('home')">01 // CORE_PROTOCOL</a></li>
+            <li><a href="#architecture" onclick="navigate('architecture')">02 // LAYER_STACK</a></li>
+            <li><a href="#applications" onclick="navigate('applications')">03 // ECOSYSTEM_APPS</a></li>
+            <li><a href="#compliance" onclick="navigate('compliance')">04 // SPECIFICATIONS_FAQ</a></li>
+            <li><a href="https://xylem.bigtreeconnection.com/daily_log.html" onclick="navigate('compliance')">05 // CONNECT DASHBOARD</a></li>
+        </ul>
+    </nav>
+
+    <!-- ================= PAGE 1: CORE PROTOCOL (HOME) ================= -->
+    <main id="home" class="app-page active-page">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>THE BIGTREE UNIVERSAL HARMONIC SYSTEM <span>[ XYLEM PROTOCOL & BLOCKCHAIN ]</span></h1>
+                <p>The Big Tree Universal Harmonic System (BUHS) is a deterministic network architecture patterned after the structural logic of the Tree of Life. The protocol maps computational functions, state transitions, and data persistence directly onto the traditional Sephirotic pathways to establish a balanced, high-availability distributed system.</p>
+                <button class="btn-terminal" onclick="navigate('architecture')">INITIALIZE STACK_DISCOVERY</button>
+            </div>
+        </section>
+
+        <section class="section-padding scroll-reveal">
+            <div class="section-header">
+                <h2>System Overview</h2>
+                <p>Bridging raw computation and deterministic balance.</p>
+            </div>
+            <div class="grid-layout">
+                <div class="card">
+                    <div>
+                        <div class="card-tag">Core Architecture</div>
+                        <h3>Sacred Geometry Topology</h3>
+                        <p>By mapping our decentralized infrastructure directly onto the structural configuration of the Tree of Life, we have bridged the gap between raw execution stacks and universal order metrics.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tag">Data Integration</div>
+                        <h3>Deterministic Persistence</h3>
+                        <p>State transitions traverse calibrated sephirotic paths, validating mathematical finality across distributed multi-tenant environments dynamically.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div>
+                        <div class="card-tag">Operational Integrity</div>
+                        <h3>Biometric Resiliency</h3>
+                        <p>Built from inception to mirror organic high-availability systems, securing fault-tolerant orchestration models under heavy node stress environments.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= PAGE 2: LAYER STACK ================= -->
+    <main id="architecture" class="app-page">
+        <section class="section-padding">
+            <div class="section-header">
+                <h2>The Multilayer Engine</h2>
+                <p>A living, decentralized data-tree framework engineered for performance.</p>
+            </div>
+
+            <div class="terminal-block">
+                <div class="terminal-header">
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                </div>
+                <p style="color: var(--accent-neon); margin-bottom: 1rem;">// Displaying structural runtime logs...</p>
+                
+                <div class="stack-list">
+                    <div class="stack-item">
+                        <div class="stack-meta">STRATUM 01 // JAVASCRIPT SYSTEM</div>
+                        <h3>Layer 1: The Temporal Oracle</h3>
+                        <p>Orchestrating real-time system states, unified network clocks, and structural synchronization pipelines dynamically.</p>
+                    </div>
+                    <div class="stack-item">
+                        <div class="stack-meta">STRATUM 02 // PYTHON ENGINE</div>
+                        <h3>Layer 2: The Registry Core</h3>
+                        <p>Managing absolute decentralized data records, cryptographic state systems, and historical distributed hash tracking (CIDs).</p>
+                    </div>
+                    <div class="stack-item">
+                        <div class="stack-meta">STRATUM 03 // GO COMPILED PIPELINE</div>
+                        <h3>Layer 3: The Unified Transaction Compiler</h3>
+                        <p>Computing dense transaction oracle logging data streams, compiling multi-source state deltas into fully deterministic cryptographic Merkle Trees.</p>
+                    </div>
+                    <div class="stack-item">
+                        <div class="stack-meta">STRATUM 04 // RUST / GO BACKBONE</div>
+                        <h3>Layer 4: The Core Execution Handler</h3>
+                        <p>Running highly persistent native sidecar systems in Go to structuralize and anchor transaction realities to IPFS via native Mutable File Systems (MFS).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= PAGE 3: ECOSYSTEM APPLICATIONS ================= -->
+    <main id="applications" class="app-page">
+        <section class="section-padding">
+    <div class="section-header">
+        <h2>BUHS Native Systems</h2>
+        <p>Custom engineering and infrastructure management tools.</p>
+    </div>
+
+    <div class="grid-layout">
+        <!-- Carte 1 : Smart Clock -->
+        <div class="card">
+            <div>
+                <div class="card-tag">The Temporal Oracle</div>
+                <h3>Smart Clock</h3>
+                <p>orchestrating real-time state, network clocks, and primary synchronization logic.</p>
+            </div>
+            <!-- Remplacement par une balise <a> -->
+            <a href="https://bigtreeconnection.com/buhs/smartclock/SMARTCLOCK_index.html" class="btn-terminal" style="display: inline-block; text-decoration: none; padding: 0.5rem 1rem; font-size: 0.8rem; margin-top: 1rem; text-align: center;">ACCESS SPEC</a>
+        </div>
+
+        <!-- Carte 2 : Xylem Protocol -->
+        <div class="card">
+            <div>
+                <div class="card-tag"> The Registry Core</div>
+                <h3>Xylem Protocol</h3>
+                <p>managing absolute decentralized data records, state machines, and cryptographic CIDs..</p>
+            </div>
+            <!-- Remplacement par une balise <a> -->
+            <a href="https://bigtreeconnection.com/buhs/xylem/xylem_index.html" class="btn-terminal" style="display: inline-block; text-decoration: none; padding: 0.5rem 1rem; font-size: 0.8rem; margin-top: 1rem; text-align: center;">ACCESS SPEC</a>
+        </div>
+
+        <!-- Carte 3 : Time Stamper -->
+        <div class="card">
+            <div>
+                <div class="card-tag">The Core Execution Handler</div>
+                <h3>Time Stamper</h3>
+                <p>running sidecar nodes to safely pipe and anchor transaction states into IPFS using mutable, high-performance MFS (Mutable File System) directory structures.</p>
+            </div>
+            <!-- Remplacement par une balise <a> -->
+            <a href="https://bigtreeconnection.com/buhs/Time-Stamper/index.html" class="btn-terminal" style="display: inline-block; text-decoration: none; padding: 0.5rem 1rem; font-size: 0.8rem; margin-top: 1rem; text-align: center;">ACCESS SPEC</a>
+        </div>
+    </div>
+</section>
+    </main>
+
+    <!-- ================= PAGE 4: SPECIFICATIONS & FAQ ================= -->
+    <main id="compliance" class="app-page">
+        <section class="section-padding">
+            <div class="section-header">
+                <h2>Protocol Specifications & FAQ</h2>
+                <p>Technical reference details for nodes, integrations, and deployment cycles.</p>
+            </div>
+
+            <div class="faq-wrapper">
+                <div class="faq-item">
+                    <button class="faq-trigger">
+                        <span>How does the Tree of Life design affect fault tolerance?</span>
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p>The system maps active processes directly onto Sephirotic nodes. If an external failure halts execution on a specific branch, alternative routing paths instantly adjust to maintain total systemic consensus across surviving layers.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-trigger">
+                        <span>What is the advantage of using IPFS MFS structures on Layer 4?</span>
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p>Mutable File Systems (MFS) allow the Rust core execution layer to interact with content-addressed storage as if it were a local directory architecture, optimizing read/write velocity for rapid state changes without high gas overhead.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-trigger">
+                        <span>Is the system compatible with standard Web3 interfaces?</span>
+                        <i class="fa-solid fa-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p>Yes. The Layer 3 compiler formats ledger state changes into fully deterministic Merkle Trees, offering clean data parity matching options across multiple blockchain validation networks natively.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- BACK TO TOP RADAR BUTTON -->
+    <button class="btn-top" id="scrollTopBtn" aria-label="Return to Top Layer">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- MINIMAL SINGLE-LINE TERMINAL FOOTER -->
+    <footer>
+        <div class="footer-container">
+            <div>&copy; 2026 BUHS PROTOCOL. ALL TRANSACTIONS RECORDED // DETERMINISTIC SYSTEM.</div>
+            <div class="social-links">
+                <a href="https://github.com" target="_blank" rel="noopener" aria-label="GitHub Architecture Repository"><i class="fa-brands fa-github"></i></a>
+                <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Network Status Channel"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="https://discord.com" target="_blank" rel="noopener" aria-label="Core Infrastructure Discord"><i class="fa-brands fa-discord"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SYSTEM SCRIPT -->
+    <script>
+        // 1. SINGLE PAGE ROUTER ARCHITECTURE
+        function navigate(pageId) {
+            // Close menu if open
+            const menu = document.getElementById('navMenu');
+            const toggleText = document.getElementById('toggleText');
+            menu.classList.remove('active');
+            toggleText.textContent = "MENU";
+
+            // Deactivate all sections
+            const pages = document.querySelectorAll('.app-page');
+            pages.forEach(page => page.classList.remove('active-page'));
+
+            // Activate targeted section
+            const targetPage = document.getElementById(pageId);
+            if(targetPage) {
+                targetPage.classList.add('active-page');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Handle URL Hash tracking on initial load
+        window.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.replace('#', '');
+            if(hash && ['home', 'architecture', 'applications', 'compliance'].includes(hash)) {
+                navigate(hash);
+            }
+        });
+
+        // 2. HAMBURGER INTERACTION
+        const menuBtn = document.getElementById('menuBtn');
+        const navMenu = document.getElementById('navMenu');
+        const toggleText = document.getElementById('toggleText');
+
+        menuBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            if(navMenu.classList.contains('active')) {
+                toggleText.textContent = "CLOSE";
+            } else {
+                toggleText.textContent = "MENU";
+            }
+        });
+
+        // 3. SCROLL REVEAL / INTERSECTION OBSERVER ENGINE
+        const revealElements = document.querySelectorAll('.scroll-reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealElements.forEach(el => observer.observe(el));
+
+        // 4. FAQ ACCORDION ENGINE
+        const faqTriggers = document.querySelectorAll('.faq-trigger');
+        faqTriggers.forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const parent = trigger.parentElement;
+                const content = trigger.nextElementSibling;
+                
+                if(parent.classList.contains('active')) {
+                    content.style.maxHeight = null;
+                    parent.classList.remove('active');
+                } else {
+                    // Close other open accordions
+                    document.querySelectorAll('.faq-item').forEach(item => {
+                        item.classList.remove('active');
+                        item.querySelector('.faq-content').style.maxHeight = null;
+                    });
+                    
+                    parent.classList.add('active');
+                    content.style.maxHeight = content.scrollHeight + "px";
+                }
+            });
+        });
+
+        // 5. INTERACTIVE BACK TO TOP CONTROL
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        window.addEventListener('scroll', () => {
+            if(window.pageYOffset > 400) {
+                scrollTopBtn.add('visible');
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

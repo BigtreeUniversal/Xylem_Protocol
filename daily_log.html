@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIGTREE CONNECTION // ENS & IPFS TERMINAL v2.1</title>
+  <style>
+    :root {
+      --bg-color: #030703;
+      --card-bg: #091209;
+      --card-border: #00ff66;
+      --accent-green: #00ff66;
+      --accent-green-dim: #008f39;
+      --accent-amber: #ffb703;
+      --accent-red: #ff2a2a;
+      --accent-blue: #00b4d8;
+      --accent-purple: #9d4edd;
+      --text-main: #d8f3dc;
+      --border-color: #1a3a1a;
+      --term-glow: 0 0 15px rgba(0, 255, 102, 0.25);
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Courier New', Courier, monospace;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      background-image: 
+        radial-gradient(rgba(0, 255, 102, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .terminal-container {
+      max-width: 850px;
+      width: 100%;
+      background: var(--card-bg);
+      border: 2px solid var(--accent-green);
+      border-radius: 6px;
+      box-shadow: 0 0 25px rgba(0, 255, 102, 0.15), inset 0 0 15px rgba(0, 0, 0, 0.8);
+      padding: 20px;
+      position: relative;
+    }
+
+    /* En-tête Terminal avec contrôles d'accès */
+    .terminal-bar {
+      background: #000;
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 4px;
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot-red { background: var(--accent-red); box-shadow: 0 0 6px var(--accent-red); }
+    .dot-yellow { background: var(--accent-amber); box-shadow: 0 0 6px var(--accent-amber); }
+    .dot-green { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+
+    .header-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--accent-green);
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 8px rgba(0, 255, 102, 0.6);
+    }
+
+    /* System Status Bar */
+    .status-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+      background: #000;
+      padding: 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .led.green { background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+    .led.amber { background: var(--accent-amber); box-shadow: 0 0 10px var(--accent-amber); }
+    .led.blue { background: var(--accent-blue); box-shadow: 0 0 10px var(--accent-blue); }
+
+    /* ENS Profile Section */
+    .ens-section {
+      background: #000;
+      padding: 16px;
+      border-radius: 4px;
+      border: 1px solid var(--accent-blue);
+      box-shadow: inset 0 0 10px rgba(0, 180, 216, 0.1);
+      margin-bottom: 24px;
+    }
+
+    .ens-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .ens-name {
+      color: var(--accent-blue);
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-shadow: 0 0 8px rgba(0, 180, 216, 0.5);
+    }
+
+    .ens-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .ens-avatar-wrapper {
+      position: relative;
+      width: 72px;
+      height: 72px;
+    }
+
+    .ens-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      border: 2px solid var(--accent-blue);
+      background: #050e14;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 0 10px rgba(0, 180, 216, 0.3);
+    }
+
+    .ens-details p {
+      margin: 6px 0;
+      font-size: 0.85rem;
+    }
+
+    .ens-label {
+      color: #7289da;
+    }
+
+    /* Quick Launch Buttons Grid */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .term-btn {
+      background: #000;
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green);
+      padding: 12px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      transition: all 0.2s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .term-btn::before { content: "[ "; color: var(--accent-green-dim); }
+    .term-btn::after { content: " ]"; color: var(--accent-green-dim); }
+
+    .term-btn:hover {
+      background: var(--accent-green);
+      color: #000;
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.6);
+      transform: translateY(-2px);
+    }
+    .term-btn:hover::before, .term-btn:hover::after { color: #000; }
+
+    /* Module IPFS */
+    .search-section {
+      background: #000;
+      padding: 16px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .search-title {
+      font-size: 0.88rem;
+      color: var(--accent-amber);
+      margin-bottom: 12px;
+      font-weight: bold;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], select {
+      background: #050d05;
+      border: 1px solid var(--accent-green-dim);
+      color: var(--accent-green);
+      padding: 10px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 8px rgba(0, 255, 102, 0.3);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-btn {
+      background: var(--accent-amber);
+      color: #000;
+      border: none;
+      padding: 10px 18px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .search-btn:hover {
+      background: #ffa000;
+      box-shadow: 0 0 12px rgba(255, 183, 3, 0.5);
+    }
+
+    /* Nouveau Module Journal IPFS */
+    .journal-section {
+      background: #000;
+      padding: 16px;
+      border-radius: 4px;
+      border: 1px solid var(--accent-green);
+      box-shadow: inset 0 0 10px rgba(0, 255, 102, 0.05);
+      margin-bottom: 24px;
+    }
+
+    .journal-title {
+      font-size: 0.9rem;
+      color: var(--accent-green);
+      font-weight: bold;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .journal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .journal-entry {
+      background: #040a04;
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--accent-green);
+      padding: 10px 12px;
+      border-radius: 3px;
+    }
+
+    .journal-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--accent-amber);
+      margin-bottom: 6px;
+    }
+
+    .journal-text {
+      font-size: 0.83rem;
+      color: var(--text-main);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .journal-cid-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #000;
+      padding: 4px 8px;
+      border-radius: 3px;
+      border: 1px solid #112211;
+      font-size: 0.75rem;
+    }
+
+    .cid-text {
+      color: var(--accent-blue);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid var(--accent-green-dim);
+      color: var(--accent-green);
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .action-btn:hover {
+      background: var(--accent-green);
+      color: #000;
+    }
+
+    /* Zone console */
+    .console-box {
+      background: #020502;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 14px;
+      margin-bottom: 24px;
+      font-size: 0.8rem;
+      color: #88aa88;
+    }
+
+    .console-title {
+      color: var(--accent-green);
+      font-weight: bold;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .console-logs {
+      height: 70px;
+      overflow-y: auto;
+      border-left: 2px solid var(--accent-green-dim);
+      padding-left: 10px;
+      margin-bottom: 8px;
+    }
+
+    .console-line { margin: 3px 0; }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--accent-green);
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Boutons bas de page */
+    .extra-links-section {
+      border-top: 1px dashed var(--border-color);
+      padding-top: 16px;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      color: #6c757d;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .special-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .special-btn {
+      background: #050d1a;
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      text-align: center;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.2s;
+      display: block;
+    }
+
+    .special-btn:hover {
+      background: var(--accent-blue);
+      color: #000;
+      box-shadow: 0 0 12px rgba(0, 180, 216, 0.5);
+    }
+
+    .special-btn.purple {
+      border-color: var(--accent-purple);
+      color: var(--accent-purple);
+      background: #11051a;
+    }
+    .special-btn.purple:hover {
+      background: var(--accent-purple);
+      color: #000;
+      box-shadow: 0 0 12px rgba(157, 78, 221, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="terminal-container">
+    
+    <!-- En-tête -->
+    <div class="terminal-bar">
+      <div class="terminal-dots">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+      </div>
+      <div class="header-title">&gt;_ BIGTREE CONNECTION // GATEWAY TERMINAL</div>
+      <span style="font-size: 0.75rem; color: #555;">v2.1.0</span>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <div class="led green"></div>
+        <span>XYLEM NODE (Zürich): ONLINE H24</span>
+      </div>
+      <div class="status-item">
+        <div class="led amber"></div>
+        <span>REDLINE NODE (France): STANDBY</span>
+      </div>
+    </div>
+
+    <!-- ENS Profile Section -->
+    <div class="ens-section">
+      <div class="ens-header">
+        <span class="ens-name">&gt; IDENTITY: oliverbigtree.base.eth</span>
+        <div class="status-item">
+          <div class="led blue"></div>
+          <span style="font-size: 0.75rem; color: var(--accent-blue);">BASE L2 IDENTITY</span>
+        </div>
+      </div>
+      
+      <div class="ens-grid">
+        <div class="ens-avatar-wrapper">
+          <img id="ensAvatar" 
+               class="ens-avatar" 
+               src="https://bigtreeconnection.com/home/logo.webp"
+               onerror="handleAvatarError(this)" 
+               alt="Avatar Base / ENS" />
+        </div>
+        <div class="ens-details">
+          <p><span class="ens-label">RESOLVED ADDRESS:</span> <span id="ensAddress" style="color: var(--accent-green);">Résolution en cours...</span></p>
+          <p><span class="ens-label">NETWORK:</span> Ethereum L2 (Base Protocol)</p>
+          <p><span class="ens-label">BASENAME EXPLORER:</span> <a href="https://www.base.org/name/oliverbigtree" target="_blank" style="color: var(--accent-blue); text-decoration: none;">Consulter sur Base.org ↗</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boutons -->
+    <div class="btn-grid">
+      <a href="https://app.ens.domains/oliverbigtree.base.eth" target="_blank" class="term-btn">ENS NAME</a>
+      <a href="https://bigtreeconnection.com/buhs/RadarClock/Bigtree_WorldCam_Explorer.html" target="_blank" class="term-btn">CONTROL TOWER</a>
+      <a href="https://xylem.bigtreeconnection.com/index_xylem.html" target="_blank" class="term-btn">BLOCKCHAIN LOG</a>
+      <a href="https://xylem.bigtreeconnection.com/documentation.html" target="_blank" class="term-btn">DOCUMENTATION</a>
+      <a href="https://bigtreeconnection.com/buhs/Tree_of_life/network.html" target="_blank" class="term-btn">BIGTREE NETWORK</a>
+      <a href="https://buhs-universal.xyz/" target="_blank" class="term-btn">SMART CLOCK</a>
+      <a href="https://bigtreeconnection.com/buhs/Time-Stamper/index.html" target="_blank" class="term-btn">NANO STAMPER</a>
+      <a href="https://xylem.bigtreeconnection.com/verif_protocol/audit_console.html" target="_blank" class="term-btn">AUDIT CONSOLE</a>
+      <a href="https://bigtreeconnection.com/web3/Groundation_of_the_day.html" target="_blank" class="term-btn">NOSTR CONSOLE</a>
+      <a href="https://bigtreeconnection.com/buhs/tools/Unix_converter.html" target="_blank" class="term-btn">UNIX CONVERTER</a>
+      <a href="https://github.com/BigtreeUniversal/Xylem_Protocol" target="_blank" class="term-btn">GITHUB XYLEM</a>
+      <a href="https://basescan.org/address/0xc88160cc2f3f8171c7782d220bc92ba8f6e426a3" target="_blank" class="term-btn">L2 BASE CONTRACT</a>
+       
+    </div>
+
+    <!-- IPFS Resolver -->
+    <div class="search-section">
+      <div class="search-title">&gt; RESOLVE IPFS / IPNS CONTENT (CID LOOKUP):</div>
+      <div class="search-box">
+        <select id="gateway">  
+          <option value="https://dweb.link/ipfs/">dweb.link</option>
+          <option value="https://ipfs.io/ipfs/">ipfs.io</option>
+          <option value="https://ipfs.filebase.io/ipfs/">Filebase</option>
+          <option value="https://gateway.pinata.cloud/ipfs/">Pinata</option>
+        </select>
+        <input type="text" id="cidInput" placeholder="Saisir CID (ex: QmXo... ou bafy...)">
+        <button class="search-btn" onclick="openIpfs()">EXPLORER</button>
+      </div>
+    </div>
+
+    <!-- MODULE JOURNAL IPFS / PARUTIONS -->
+    <div class="journal-section">
+      <div class="journal-title">
+        <span>&gt;_ DAILY LOGS & PROOFS OF PREDICTION</span>
+        <span style="font-size: 0.72rem; color: var(--accent-amber);">IPFS ANCHORED</span>
+      </div>
+      <div class="journal-list" id="journalList">
+        <!-- Généré dynamiquement en JS -->
+      </div>
+    </div>
+
+
+    <!-- MODULE RECHERCHE & EXPLORATEURS NOSTR EVENT ID -->
+<div class="search-section" style="border-color: var(--accent-purple);">
+  <div class="search-title" style="color: var(--accent-purple);">&gt; DÉCOUVREZ L'EVENT ID DU JOUR (NOSTR EXPLORERS):</div>
+  <div class="search-box">
+    <select id="nostrPlatform" style="border-color: var(--accent-purple); color: var(--accent-purple);">
+      <option value="njump">njump.me</option>
+
+      <option value="primal">primal.net</option>
+    </select>
+    <input type="text" id="nostrEventInput" placeholder="Saisir Event ID (note1... ou 64-hex)" style="border-color: var(--accent-purple);">
+    <button class="search-btn" style="background: var(--accent-purple); color: #000;" onclick="openNostrExplorer()">EXPLORER ↗</button>
+  </div>
+</div>
+
+    <!-- Console Logs -->
+    <div class="console-box">
+      <div class="console-title">
+        <span>&gt;_ SYSTEM LOGS & TELEMETRY</span>
+        <span style="color: #666;" id="liveClock">00:00:00 UTC</span>
+      </div>
+      <div class="console-logs" id="consoleLogs">
+        <div class="console-line">[INFO] Peer connection established with Base Mainnet node.</div>
+        <div class="console-line">[OK] IPFS Gateway router ready (5 endpoints active).</div>
+        <div class="console-line">[SYS] BigTree Hub synchronized.</div>
+      </div>
+      <div>
+        <span style="color: var(--accent-green);">&gt; Status:</span> <span style="color: #fff;">Online</span> | 
+        <span style="color: var(--accent-green);">Latency:</span> <span style="color: #fff;" id="pingVal">24ms</span> | 
+        <span style="color: var(--accent-green);">Command:</span> <span id="cmdText">ready</span><span class="cursor"></span>
+      </div>
+    </div>
+
+    <!-- Liens bas de page -->
+    <div class="extra-links-section">
+      <div class="section-label">&gt; EXTERNAL PROTOCOLS & MATRIX LINKS:</div>
+      <div class="special-btn-grid">
+        <a href="https://basescan.org/address/0xc88160cc2f3f8171c7782d220bc92ba8f6e426a3" target="_blank" class="special-btn">BASE Contract</a>
+        <a href="https://farcaster.xyz/oliverbigtree" target="_blank" class="special-btn purple">Farcaster</a>
+        <a href="https://uniswap.org/" target="_blank" class="special-btn">UNISWAP DEX</a>
+        <a href="https://app.doppler.lol/tokens/base/0x14e732bbba1cd07685d2081869ca5062ac32463a" target="_blank" class="special-btn">Bigtree Token</a>
+        <a href="https://njump.me/npub1apk7pxgm929h0mj59hecvyfkl46m3zvwttgfufa45e2lec3evlmqs85zmx" target="_blank" class="special-btn purple"> NOSTR PROTOCOL</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- DONNÉES DU JOURNAL IPFS (À mettre à jour selon tes parutions) ---
+    const journalData = [
+  {
+    date: "2026-10-09 22:11 UTC",
+    title: "Nature Observations",
+    summary: "Crazy simultaneous snapshots of the Sun on Public Stream (copy CID on search engine Filebase if error 504) ",
+    cids: [
+      { label: "Hawaii-South-Afri..", cid: "Qmeiu9nHQWB15N2dhHMJMMMwf7LYT2PhpCujXd9KwEzbCn" },
+      { label: "Hawaii-South-Afri..", cid: "QmSYUt6gmLmsQYG1bM9WKS38WaySjfjsPJWyCGjCEiTiC9" },
+      { label: "Chicago - Thailamd.", cid: "QmeHbo7im7Z9b2ioQbNcZjwMkva8VPq8xUqf7a9haGeroo" },
+      { label: "Greece, Hawaii.....", cid: "QmV4jqd2CJrTmwuJ4AoP3o2U4MJVA5EdYC9EJZNZBQrcdA" },
+      { label: "Hawaii-South-Afri..", cid: "QmR7PrdXkocyYcZpUJWKeNr6vxrhB1xjnyJBQNsrSvSv6Y" },
+      { label: "Hawaii-South-Afri..", cid: "QmUShbgJbcytvemSjZAWKEWnJNbeCjAKggCdDYG61rB5wT" },
+      { label: "NYork,Chic,Syd,Tok.", cid: "QmWis86ZHCQ5ti1o45mSevZ6dypwMj4Y82MCvP43zQSnoN" },
+      { label: "Niag,VI,Hawai,Greec", cid: "QmVsM1T1yczLAGPhLRV8nziH4xdrEkyhXwC3sN7v5us56n" },
+      { label: "Rio,KohSamui(Thai..", cid: "QmPTR1wrAAWii5sueGZMtxFAYuUjDeSs8zwDRug48fmYEa" },
+      { label: "Bonnaire(,KohSamui.", cid: "QmXBxdU9LcsyrYQjQWt8CrNEdBUmcBLAa92MoPRX7TC5rz" },
+      { label: "Thailand - Florida.", cid: "QmUK9CPwaxyJ4DvBLw2W1rgGFcDD5tUvyy9tBN2NSyf173" },
+      { label: "Maui South Afric...", cid: "QmUHLNVc1r2nEdJUF6RvhJsLw7ZF4tcxPumy9bGbFXBMG6" },
+      { label: "Thai-Ita-USA-Cara..", cid: "QmWcSC8Fg1xysfZbeDVbmDd6mZyZuNU6JHhtnqHMuY1iRb" },
+      { label: "Previsions Eclipse.", cid: "QmUTbaMD7oYuPx1Ha1mBV5H9LMcMg9uDnxBhJAaoVBdCKy" },
+      { label: "Cinque Terre Hawai.", cid: "bafybeiccdv4pvxaevw3pqrv5cajvhmgydsxrvbhstwvyy7oycmdxdo3qea" },
+      { label: "Korea VI Hawai.....", cid: "QmWnLDceJ8nC7xcCGCQ54v21uvSoytFsBaNVuJp2AD7cBH" },
+      { label: "Tossa Oakland......", cid: "QmZwBYzw15eUisprxyyNDU7jwhVJV7F5USSqCiBCU7GEJ8" },
+      { label: "USA-Thailand.......", cid: "QmTW4DnDkdxE5FVcWghYSyRzXfKz7513LtWBpUhNK9iAZ7" },
+      { label: "Prophecy 27 july...", cid: "QmXb6r4n9AKPg3dRBeKJ5nS9Xub1FHVWZ7HFqzLByGRdXz" },
+      { label: "Volcano 29 july....", cid: "QmXQvH7broPK6ARug8wRrhpKTNWdpLZrFTzDQeRhRQV3A2" }
+    ]
+  }
+];
+
+    function renderJournal() {
+  const container = document.getElementById('journalList');
+  container.innerHTML = '';
+
+  journalData.forEach(entry => {
+    const item = document.createElement('div');
+    item.className = 'journal-entry';
+
+    // Génération des lignes de CIDs multiples
+    let cidsHtml = '';
+    entry.cids.forEach(itemCid => {
+      cidsHtml += `
+        <div class="journal-cid-box" style="margin-top: 5px;">
+          <span style="color: var(--accent-amber); font-weight: bold; min-width: 110px;">[${itemCid.label}]</span>
+          <span class="cid-text">${itemCid.cid}</span>
+          <button class="action-btn" onclick="copyCid('${itemCid.cid}', this)">COPIER</button>
+          <button class="action-btn" onclick="quickResolve('${itemCid.cid}')">OUVRIR ↗</button>
+        </div>
+      `;
+    });
+
+    item.innerHTML = `
+      <div class="journal-meta">
+        <span>[DATE: ${entry.date}]</span>
+        <span style="color: var(--accent-green); font-weight: bold;">${entry.title}</span>
+      </div>
+      <div class="journal-text">${entry.summary}</div>
+      ${cidsHtml}
+    `;
+
+    container.appendChild(item);
+  });
+}
+
+    function copyCid(cid, btnEl) {
+      navigator.clipboard.writeText(cid).then(() => {
+        const originalText = btnEl.innerText;
+        btnEl.innerText = 'COPIÉ !';
+        btnEl.style.borderColor = 'var(--accent-amber)';
+        btnEl.style.color = 'var(--accent-amber)';
+        logConsole(`CID copié : ${cid.substring(0, 12)}...`);
+        setTimeout(() => {
+          btnEl.innerText = originalText;
+          btnEl.style.borderColor = '';
+          btnEl.style.color = '';
+        }, 2000);
+      });
+    }
+
+    function quickResolve(cid) {
+      const gateway = document.getElementById('gateway').value;
+      logConsole(`Quick resolve vers : ${cid.substring(0, 10)}...`);
+      window.open(gateway + cid, '_blank');
+    }
+
+    function openIpfs() {
+      const cid = document.getElementById('cidInput').value.trim();
+      const gateway = document.getElementById('gateway').value;
+      if (cid) {
+        logConsole(`Navigation vers CID : ${cid.substring(0, 10)}...`);
+        window.open(gateway + cid, '_blank');
+      } else {
+        alert("Veuillez entrer un CID IPFS valide.");
+      }
+    }
+
+    function handleAvatarError(img) {
+      img.onerror = null;
+      img.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="%23050e14"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-family="monospace" font-size="28" font-weight="bold" fill="%2300ff66">B</text></svg>';
+    }
+
+    async function resolveBasename() {
+      const ensName = "oliverbigtree.base.eth";
+      const addressEl = document.getElementById('ensAddress');
+      
+      try {
+        await fetch(`https://api.basescan.org/api?module=account&action=balance&address=oliverbigtree.base.eth`);
+        addressEl.innerHTML = `<a href="https://basescan.org/address/${ensName}" target="_blank" style="color: var(--accent-green); text-decoration: underline;">oliverbigtree.base.eth ↗</a>`;
+      } catch (err) {
+        addressEl.innerText = "oliverbigtree.base.eth (Résolution active)";
+      }
+    }
+
+    function openNostrExplorer() {
+  const eventId = document.getElementById('nostrEventInput').value.trim();
+  const platform = document.getElementById('nostrPlatform').value;
+
+  if (!eventId) {
+    alert("Veuillez saisir un Event ID (format hexadecimal ou note1...)");
+    return;
+  }
+
+  let targetUrl = "";
+
+  switch (platform) {
+    case "njump":
+      targetUrl = `https://njump.me/${eventId}`;
+      break;
+
+    case "primal":
+      targetUrl = `https://primal.net/e/${eventId}`;
+      break;
+  }
+
+  logConsole(`Ouverture explorateur Nostr (${platform}) pour: ${eventId.substring(0, 10)}...`);
+  window.open(targetUrl, '_blank');
+}
+
+
+    function logConsole(msg) {
+      const logs = document.getElementById('consoleLogs');
+      const line = document.createElement('div');
+      line.className = 'console-line';
+      const time = new Date().toLocaleTimeString();
+      line.innerHTML = `<span style="color:#555;">[${time}]</span> ${msg}`;
+      logs.appendChild(line);
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    function updateMetrics() {
+      const now = new Date();
+      document.getElementById('liveClock').innerText = now.toUTCString().split(' ')[4] + ' UTC';
+      const randomPing = Math.floor(Math.random() * 12) + 18;
+      document.getElementById('pingVal').innerText = randomPing + 'ms';
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      resolveBasename();
+      renderJournal();
+      setInterval(updateMetrics, 1000);
+    });
+  </script>
+</body>
+</html>
